@@ -21,6 +21,7 @@ async fn main() -> Result<()> {
 
     match cli.command {
         Commands::Markets(args) => commands::markets::handle(args)?,
+        Commands::Pairs(args) => commands::pairs::handle_async(args).await?,
         Commands::Trade { command } => match command {
             TradeCommands::Long(args) => {
                 commands::execution::handle_trade(args, PositionDirection::Long).await?

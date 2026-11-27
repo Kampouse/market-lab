@@ -1,6 +1,7 @@
 pub mod execution;
 pub mod market;
 pub mod markets;
+pub mod pairs;
 pub mod runtime;
 pub mod script;
 pub mod source;

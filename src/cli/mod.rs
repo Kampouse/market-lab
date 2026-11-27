@@ -19,8 +19,45 @@ pub struct Cli {
 }
 
 #[derive(Subcommand, Debug)]
+pub enum PairsCommands {
+    /// Scan the Binance futures universe for cointegrated pairs (Engle-Granger)
+    Scan {
+        #[arg(long, default_value = "binancef")]
+        exchange: String,
+        /// candle timeframe seconds (60,300,900,1800,3600,14400,86400)
+        #[arg(long, default_value_t = 3600)]
+        timeframe: u32,
+        /// bars of history per symbol (150-1500)
+        #[arg(long, default_value_t = 500)]
+        bars: u32,
+        /// top-N perps by 24h quote volume in the universe
+        #[arg(long, default_value_t = 30)]
+        universe: u32,
+        /// explicit symbols override (BTCUSDT,ETHUSDT — slashes stripped)
+        #[arg(long, value_delimiter = ',')]
+        symbols: Vec<String>,
+        /// how many passing pairs to print
+        #[arg(long, default_value_t = 12)]
+        top: u32,
+        /// min |Pearson corr| of returns to report
+        #[arg(long, default_value_t = 0.6)]
+        min_corr: f64,
+        /// JSON output
+        #[arg(long)]
+        json: bool,
+    },
+}
+
+#[derive(Args, Debug)]
+pub struct PairsArgs {
+    #[command(subcommand)]
+    pub command: PairsCommands,
+}
+
+#[derive(Subcommand, Debug)]
 pub enum Commands {
     Markets(MarketsArgs),
+    Pairs(PairsArgs),
     Trade {
         #[command(subcommand)]
         command: TradeCommands,
@@ -1764,7 +1801,9 @@ fn resolve_system_provider(
         }
         (Some(CliDataProvider::Mmt), _) => Ok(ProviderKind::Mmt),
         (None, Some(exchange)) if exchange.eq_ignore_ascii_case("bulk") => Ok(ProviderKind::Bulk),
-        (None, Some(exchange)) if exchange.eq_ignore_ascii_case("binance") => Ok(ProviderKind::Binance),
+        (None, Some(exchange)) if exchange.eq_ignore_ascii_case("binance") => {
+            Ok(ProviderKind::Binance)
+        }
         (None, Some(exchange))
             if exchange.eq_ignore_ascii_case("binancef")
                 || exchange.eq_ignore_ascii_case("binance_futures")
